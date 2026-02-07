@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Rose Day 🌹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Quicksand:wght@400;500;600;700&amp;family=Dancing+Script:wght@700&amp;display=swap" rel="stylesheet">
+  <style>
+    body { box-sizing: border-box; margin: 0; padding: 0; }
+    .font-script { font-family: 'Great Vibes', cursive; }
+    .font-body { font-family: 'Quicksand', sans-serif; }
+    .font-highlight { font-family: 'Dancing Script', cursive; }
+    
+    /* Realistic HD Falling Petals */
+    .realistic-petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      width: 40px;
+      height: 45px;
+      background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+      border-radius: 50% 10% 50% 50%;
+      opacity: 0.9;
+      box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2), 0 4px 10px rgba(0,0,0,0.1);
+      will-change: transform;
+    }
+
+    .realistic-petal::after {
+      content: '';
+      position: absolute;
+      top: 10%; left: 10%; width: 30%; height: 30%;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%; filter: blur(2px);
+    }
+
+    @keyframes petal-fall-3d {
+      0% { transform: translateY(-10vh) translateX(0) rotateX(0deg) rotateY(0deg) scale(0.5); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(110vh) translateX(var(--drift)) rotateX(720deg) rotateY(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* HD Blooming & Unfolding Petals Animation */
+    @keyframes petal-unfold {
+      0% { transform: scale(0) rotate(var(--rot-start)); opacity: 0; }
+      100% { transform: scale(1) rotate(var(--rot-end)); opacity: 1; }
+    }
+
+    /* Transition to Move Rose Up and behind the card */
+    .move-up-behind {
+      transform: translateY(-260px) scale(0.65) !important;
+      z-index: 10 !important; /* Lower than the card */
+      transition: all 2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+    @keyframes rose-glow-pulse {
+      0%, 100% { filter: brightness(1) drop-shadow(0 0 30px rgba(255, 77, 109, 0.7)); }
+      50% { filter: brightness(1.2) drop-shadow(0 0 60px rgba(255, 77, 109, 1)); }
+    }
+
+    .petal-layer {
+      transform-origin: center bottom;
+      animation: petal-unfold 2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .rose-glow-intense { animation: rose-glow-pulse 3s ease-in-out infinite; }
+    
+    .card-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 105, 135, 0.3); }
+      50% { box-shadow: 0 0 45px rgba(255, 105, 135, 0.5); }
+    }
+    
+    .gradient-bg { 
+      background: linear-gradient(135deg, #fff5f7 0%, #ffe4e8 50%, #fff5f7 100%);
+      background-size: 400% 400%;
+      animation: gradient-shift 15s ease infinite;
+    }
+    @keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    .yes-btn { background: linear-gradient(135deg, #ff4d6d 0%, #ff8fa3 100%); transition: all 0.3s ease; }
+    .no-btn { background: #fff; border: 1px solid #ffccd5; transition: all 0.3s ease; }
+  </style>
+ </head>
+ <body class="h-full font-body overflow-x-hidden">
+  <div id="app-container" class="gradient-bg min-h-full w-full relative overflow-hidden">
+   
+   <div id="bg-petals-container" class="absolute inset-0 pointer-events-none z-0"></div>
+
+   <button id="music-toggle" class="fixed top-4 right-4 z-50 bg-white/80 backdrop-blur-sm rounded-full p-3 shadow-lg border border-pink-200">
+    <svg id="music-icon" class="w-6 h-6 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M9 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      <line id="music-mute-line" x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-width="2"></line>
+    </svg>
+   </button> 
+
+   <div id="main-card-container" class="min-h-full w-full flex items-center justify-center p-4 relative z-10">
+    <div id="main-card" class="card-glow bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-10 max-w-lg w-full text-center shadow-2xl border border-pink-100 relative">
+      <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
+        <span class="text-6xl filter drop-shadow-xl">🌹</span>
+      </div>
+      <div class="mt-8 mb-6">
+        <p class="text-lg sm:text-xl text-gray-700 leading-relaxed">Hey <span id="nickname-display" class="text-pink-500 font-semibold">Princess</span>, it's me — your best friend <span id="sender-display" class="text-pink-500 font-semibold">Prathmesh</span> 💖<br><br>
+          Happy Rose Day to the most beautiful girl in the whole universe.<br><br>
+          <span class="font-script text-3xl text-pink-600">Will you please accept my flowers?</span></p>
+      </div>
+      <p id="dynamic-message" class="text-pink-500 font-medium mb-6 min-h-[28px] text-lg"></p>
+      <div id="buttons-container" class="relative min-h-[80px] flex flex-col sm:flex-row gap-4 items-center justify-center">
+        <button id="yes-btn" class="yes-btn text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg"> YES 🌹 </button> 
+        <button id="no-btn" class="no-btn text-pink-600 font-bold py-3 px-10 rounded-full text-lg shadow-md"> NO 😊 </button>
+      </div>
+    </div>
+   </div>
+
+   <div id="celebration-container" class="fixed inset-0 z-50 hidden bg-[#fff0f3]/95 backdrop-blur-sm">
+    <div id="celebration-roses-bg" class="absolute inset-0 pointer-events-none z-0"></div>
+    
+    <div class="min-h-full w-full flex items-center justify-center p-4 relative">
+      <div id="rose-wrapper" class="absolute flex flex-col items-center justify-center z-10 pointer-events-none transition-all">
+        <svg id="main-rose-svg" class="w-64 h-64 sm:w-80 sm:h-80 rose-glow-intense" viewBox="0 0 100 120">
+            <path d="M50 70 Q50 95 50 115" stroke="#2d6a4f" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path class="petal-layer" style="--rot-start: 20deg; --rot-end: 0deg; animation-delay: 0.5s;" d="M50 90 Q30 80 20 95 Q35 105 50 90" fill="#2d6a4f" opacity="0" />
+            <path class="petal-layer" style="--rot-start: -20deg; --rot-end: 0deg; animation-delay: 0.7s;" d="M50 95 Q70 85 80 100 Q65 110 50 95" fill="#2d6a4f" opacity="0" />
+            
+            <path class="petal-layer" style="--rot-start: -30deg; --rot-end: 0deg; animation-delay: 0.1s" d="M50 75 Q15 65 30 30 Q50 10 70 30 Q85 65 50 75" fill="#a4133c" opacity="0" />
+            <path class="petal-layer" style="--rot-start: 30deg; --rot-end: 0deg; animation-delay: 0.2s" d="M50 75 Q10 40 40 15 Q60 15 90 40 Q50 75 50 75" fill="#c9184a" opacity="0" />
+            
+            <path class="petal-layer" style="--rot-start: -15deg; --rot-end: 0deg; animation-delay: 0.4s" d="M50 75 Q25 55 40 35 Q60 35 75 55 Q50 75 50 75" fill="#ff4d6d" opacity="0" />
+            <path class="petal-layer" style="--rot-start: 15deg; --rot-end: 0deg; animation-delay: 0.6s" d="M50 70 Q35 50 50 35 Q65 50 50 70" fill="#ff758f" opacity="0" />
+            
+            <ellipse class="petal-layer" style="--rot-start: 0deg; --rot-end: 0deg; animation-delay: 0.9s" cx="50" cy="48" rx="8" ry="12" fill="#ff8fa3" opacity="0" />
+        </svg>
+      </div>
+      
+      <div id="final-message-card" class="bg-white/95 backdrop-blur-md rounded-3xl p-8 sm:p-12 max-w-2xl w-full text-center shadow-2xl border border-pink-200 relative z-20 opacity-0 scale-90" style="transition: all 1s ease-out;">
+        <h1 class="font-script text-5xl sm:text-7xl text-pink-600 mb-2">Happy Rose Day</h1>
+        <p class="font-highlight text-3xl sm:text-4xl text-pink-500 mb-6">My Dear Best friend, Hema 🌹</p>
+        <p class="text-xl text-gray-600 font-medium">I always knew you would accept my roses. 💖</p>
+        <div class="mt-8 flex justify-center gap-6 text-4xl">
+           <span class="animate-bounce">🥀</span>
+           <span class="animate-bounce" style="animation-delay: 0.2s">🤌</span>
+           <span class="animate-bounce" style="animation-delay: 0.4s">😍</span>
+        </div>
+      </div>
+    </div>
+   </div>
+
+   <audio id="bg-music" loop preload="auto"><source src="until-i-found-you.mp3" type="audio/mpeg"></audio>
+  </div>
+
+  <script>
+    const noMessages = ["Are you sure? 🌹", "Think again Nani 😄", "I brought the prettiest roses for you 🌹", "Don't break your best friend's heart 💕", "Last chance princess 🌹", "Really really sure?", "Roses are feeling sad now 🌹", "Try that again… slowly 😄", "That button is broken I think", "System says you meant YES 🤭", "Hmm… suspicious choice", "My prediction says YES only 🔮", "That was a misclick right?😄", "Roses refuse to go back", "Okay now you’re just being stubborn 😄"];
+    let noClickCount = 0;
+    let isMusicPlaying = false;
+    
+    const yesBtnEl = document.getElementById('yes-btn');
+    const noBtnEl = document.getElementById('no-btn');
+    const dynamicMsgEl = document.getElementById('dynamic-message');
+    const bgMusicEl = document.getElementById('bg-music');
+    const celebrationContainerEl = document.getElementById('celebration-container');
+    const mainCardContainerEl = document.getElementById('main-card-container');
+
+    function spawnRealisticPetal(containerId) {
+      const container = document.getElementById(containerId);
+      if(!container) return;
+      const petal = document.createElement('div');
+      petal.className = 'realistic-petal';
+      const size = 15 + Math.random() * 25;
+      petal.style.width = `${size}px`;
+      petal.style.height = `${size * 1.1}px`;
+      petal.style.left = `${Math.random() * 100}%`;
+      const colors = ['#ff4d6d', '#c9184a', '#ff758f', '#a4133c'];
+      petal.style.background = `linear-gradient(135deg, ${colors[Math.floor(Math.random() * colors.length)]} 0%, #800f2f 100%)`;
+      petal.style.setProperty('--drift', `${(Math.random() - 0.5) * 400}px`);
+      const duration = 6 + Math.random() * 6;
+      petal.style.animation = `petal-fall-3d ${duration}s linear forwards`;
+      container.appendChild(petal);
+      setTimeout(() => petal.remove(), duration * 1000);
+    }
+
+    setInterval(() => spawnRealisticPetal('bg-petals-container'), 600);
+
+    function moveNoButton() {
+      const yesRect = yesBtnEl.getBoundingClientRect();
+      const radius = 160; 
+      const angle = Math.random() * Math.PI * 2;
+      let newX = (yesRect.left + yesRect.width / 2) + radius * Math.cos(angle) - (noBtnEl.offsetWidth / 2);
+      let newY = (yesRect.top + yesRect.height / 2) + radius * Math.sin(angle) - (noBtnEl.offsetHeight / 2);
+      const padding = 20;
+      newX = Math.max(padding, Math.min(newX, window.innerWidth - noBtnEl.offsetWidth - padding));
+      newY = Math.max(padding, Math.min(newY, window.innerHeight - noBtnEl.offsetHeight - padding));
+      noBtnEl.style.position = 'fixed';
+      noBtnEl.style.left = `${newX}px`;
+      noBtnEl.style.top = `${newY}px`;
+      noBtnEl.style.zIndex = '100';
+    }
+
+    yesBtnEl.addEventListener('click', () => {
+      mainCardContainerEl.style.display = 'none';
+      celebrationContainerEl.classList.remove('hidden');
+      
+      const roseWrapper = document.getElementById('rose-wrapper');
+      const finalCard = document.getElementById('final-message-card');
+      
+      setInterval(() => spawnRealisticPetal('celebration-roses-bg'), 150);
+
+      // Flower blooms, then moves UP and BEHIND the card
+      setTimeout(() => {
+        roseWrapper.classList.add('move-up-behind');
+        
+        // Show text card after rose starts moving
+        setTimeout(() => {
+            finalCard.style.opacity = '1';
+            finalCard.style.transform = 'scale(1)';
+        }, 400);
+      }, 2500);
+    });
+
+    noBtnEl.addEventListener('click', () => {
+      dynamicMsgEl.textContent = noMessages[noClickCount % noMessages.length];
+      noClickCount++;
+      moveNoButton();
+    });
+
+    document.getElementById('music-toggle').addEventListener('click', () => {
+      if (isMusicPlaying) {
+        bgMusicEl.pause();
+        document.getElementById('music-mute-line').style.display = 'block';
+      } else {
+        bgMusicEl.play().catch(e => console.log(e));
+        document.getElementById('music-mute-line').style.display = 'none';
+      }
+      isMusicPlaying = !isMusicPlaying;
+    });
+  </script>
+ </body>
+</html>
